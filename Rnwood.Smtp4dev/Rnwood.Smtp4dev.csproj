@@ -79,6 +79,8 @@
     <PackageReference Include="VueCliMiddleware" Version="6.0.0" />
     </ItemGroup>
 
+
+
   <ItemGroup>
     <DotNetCliToolReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Tools" Version="2.1.0-preview1-final" />
   </ItemGroup>
@@ -234,6 +236,19 @@
         <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
       </ResolvedFileToPublish>
     </ItemGroup>
+  </Target>
+
+  <PropertyGroup>
+    <BundledRspamdRuntimeId>$(RuntimeIdentifier)</BundledRspamdRuntimeId>
+    <BundledRspamdRuntimeId Condition="'$(BundledRspamdRuntimeId)' == '' And '$(OS)' == 'Windows_NT'">win-x64</BundledRspamdRuntimeId>
+    <BundledRspamdRuntimeId Condition="'$(BundledRspamdRuntimeId)' == ''">linux-x64</BundledRspamdRuntimeId>
+  </PropertyGroup>
+
+  <Target Name="CopyBundledRspamdRuntime" AfterTargets="Publish" Condition="Exists('$(MSBuildProjectDirectory)\..\rspamd-runtime\$(BundledRspamdRuntimeId)')">
+    <ItemGroup>
+      <BundledRspamdFiles Include="$(MSBuildProjectDirectory)\..\rspamd-runtime\$(BundledRspamdRuntimeId)\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(BundledRspamdFiles)" DestinationFiles="@(BundledRspamdFiles->'$(PublishDir)rspamd\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
   </Target>
 
 </Project>

@@ -844,3 +844,101 @@ The value from the first found claim must match the username provided in the XOA
 ## Working Example
 
 See the [OAuth2/XOAUTH2 with JHipster Registry example](../examples/oauth2-jhipster/) for a complete working demonstration of OAuth2 authentication using Docker.
+
+## Rspamd Scoring (bundled runtime)
+
+smtp4dev release builds now bundle a relocatable [Rspamd](https://rspamd.com/) runtime next to the smtp4dev executable (under `rspamd/`). On startup smtp4dev starts and stops this bundled Rspamd automatically (controlled by `RspamdAutoStart`, default `true`), and scores each received or imported message through the normal worker HTTP API (`POST /checkv2` on `127.0.0.1:11333`). No separate Rspamd installation is required.
+
+### Platform coverage
+
+| Artifact | Bundled Rspamd runtime |
+|---|---|
+| `win-x64` | Windows x64 build (MSYS2 runtime, bundled DLLs) |
+| `win-arm64` | The same x64 runtime, run through Windows 11 ARM64 x64 emulation |
+| `win-x64-desktop` | Windows x64 desktop build |
+| `linux-x64` | Portable Linux x64 musl runtime, launched through its bundled loader |
+| `linux-musl-x64` | Same Linux x64 musl runtime |
+| `linux-arm64` | Debian trixie arm64 Rspamd 4.3.5 runtime |
+| `linux-arm` | Debian trixie armhf Rspamd 3.12.1 runtime |
+| Docker (`linux/amd64`, `linux/arm64`) | Rspamd runtime copied into the image alongside smtp4dev |
+
+The Windows runtime is built from the fork at <https://github.com/rnwood/rspamd> (`windows-msys2-build` branch) with the MSYS2 POSIX runtime; the runtime packs are published as release assets at <https://github.com/rnwood/rspamd/releases/tag/runtime-4.3.5-dev-win-msys2>. Linux runtime packs are assembled from distribution packages with their shared libraries so they run via a bundled dynamic loader and writable per-user state directories.
+
+### Configuration
+
+```json
+{
+  "ServerOptions": {
+    "RspamdEnabled": false,
+    "RspamdHost": "127.0.0.1",
+    "RspamdPort": 11333,
+    "RspamdTimeoutSeconds": 15,
+    "RspamdAutoStart": true
+  }
+}
+```
+
+- `RspamdAutoStart` starts the bundled runtime when it is present and the host is loopback. If Rspamd is already running on the configured port, smtp4dev uses that existing instance instead.
+- `RspamdEnabled` forces scoring through an external Rspamd at `RspamdHost`/`RspamdPort` even when no bundled runtime is present (and takes precedence over SpamAssassin).
+- When the bundled runtime starts successfully, its score is used even if `RspamdEnabled` remains `false`.
+- Set `RspamdAutoStart=false` and `RspamdEnabled=false` to use `SpamAssassinEnabled` instead.
+- Environment variables (`ServerOptions__RspamdAutoStart=false`) and command line options (`--rspamdautostart`, `--rspamdenabled`, `--rspamdhost`, `--rspamdport`) work as usual.
+
+### How it behaves
+
+- The message list shows the Rspamd score badge and the message detail view has a **Spam** tab with threshold, action and scored symbols.
+- Only the Rspamd normal worker is started; controller/proxy/fuzzy workers are disabled in generated local overrides, so no extra ports (11332/11334/11335) are opened.
+- Rspamd run/log/db state and local overrides are written to the smtp4dev data directory (`.../smtp4dev/rspamd`). On Windows the default config uses the `var/` directories inside the bundled `rspamd/` folder.
+- If Rspamd is unavailable or fails to start, the message is still accepted and left unscored; a warning is logged.
+- Messages received before enabling scoring are not retroactively scored.
+
+## SpamAssassin Scoring
+
+smtp4dev can send each received message to [SpamAssassin](https://spamassassin.apache.org/) (`spamd`) and show the score, required threshold and triggered rule names in the web UI. Scoring is optional and runs over TCP on port 783, so you do not need to install `spamc` or any extra .NET dependencies.
+
+### Quick start with Docker
+
+**If smtp4dev itself runs on your machine:**
+
+```bash
+docker run -d --name smtp4dev-spamassassin -p 127.0.0.1:783:783 axllent/spamassassin
+```
+
+Then enable **Settings → General → Enable SpamAssassin spam scoring** in the web UI. The default host `localhost` and port `783` will work as-is. If you are using a build that includes the bundled Rspamd runtime, also switch **Auto-start bundled Rspamd runtime** off (newer Docker images run the SpamAssassin Compose sidecar with this already disabled).
+
+**If you run smtp4dev with Docker Compose** from this repository, use the provided override file to start both services and configure smtp4dev automatically:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.spamassassin.yml up -d
+```
+
+The override adds an `axllent/spamassassin` sidecar named `spamassassin` and sets `ServerOptions__SpamAssassinEnabled=true` and `ServerOptions__SpamAssassinHost=spamassassin` for smtp4dev. No manual configuration is needed.
+
+> The `axllent/spamassassin` image disables DNS-based checks by default for speed. Set `DNS_CHECKS=1` on the `spamassassin` service if you want SPF/DKIM/DNSBL/RDNS rules evaluated too.
+
+### Configuration
+
+```json
+{
+  "ServerOptions": {
+    "SpamAssassinEnabled": true,
+    "SpamAssassinHost": "localhost",
+    "SpamAssassinPort": 783,
+    "SpamAssassinTimeoutSeconds": 10
+  }
+}
+```
+
+Environment variables work too (for example `ServerOptions__SpamAssassinEnabled=true`, `ServerOptions__SpamAssassinHost=spamassassin` in Docker), as do command line options:
+
+```bash
+smtp4dev --spamassassinenabled --spamassassinhost=localhost --spamassassinport=783
+```
+
+### How it behaves
+
+- Each message is scored once when it is received (or imported) using SpamAssassin's `SYMBOLS` method.
+- The message list shows a green/red score badge (hover for threshold and rules), and the message detail view has a **Spam** tab with the full result.
+- Scoring is best-effort: if `spamd` is not running, slow or returns an error, the message is still accepted and simply left unscored. A warning is written to the server log.
+- Messages received before enabling scoring are not retroactively scored.
+- To run a standalone `spamd` instead of Docker, install SpamAssassin, start `spamd` (listening on port 783 by default) and enable the setting above. Use `--listen` / `-A` so smtp4dev can reach it if it is not on the same machine.

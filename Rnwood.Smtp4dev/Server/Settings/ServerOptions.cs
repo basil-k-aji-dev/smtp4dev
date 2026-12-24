@@ -95,6 +95,53 @@ namespace Rnwood.Smtp4dev.Server.Settings
 
         public bool DisableHtmlCompatibilityCheck { get; set; } = false;
 
+        /// <summary>
+        /// When true, messages are scored on receipt by an external SpamAssassin spamd server and the
+        /// score/rules are shown in the web UI. If spamd cannot be reached, the message is still accepted
+        /// and unscored.
+        /// </summary>
+        public bool SpamAssassinEnabled { get; set; } = false;
+
+        /// <summary>
+        /// Host name or IP address of the SpamAssassin spamd server.
+        /// </summary>
+        public string SpamAssassinHost { get; set; } = "localhost";
+
+        /// <summary>
+        /// TCP port of the SpamAssassin spamd server.
+        /// </summary>
+        public int SpamAssassinPort { get; set; } = 783;
+
+        /// <summary>
+        /// Timeout in seconds for communicating with spamd.
+        /// </summary>
+        public int SpamAssassinTimeoutSeconds { get; set; } = 10;
+
+        /// <summary>
+        /// When true, messages are scored by an external Rspamd instance. Takes precedence over SpamAssassinEnabled.
+        /// </summary>
+        public bool RspamdEnabled { get; set; } = false;
+
+        /// <summary>
+        /// Host name or IP address of the Rspamd normal worker (HTTP API).
+        /// </summary>
+        public string RspamdHost { get; set; } = "127.0.0.1";
+
+        /// <summary>
+        /// TCP port of the Rspamd normal worker (HTTP API).
+        /// </summary>
+        public int RspamdPort { get; set; } = 11333;
+
+        /// <summary>
+        /// Timeout in seconds for communicating with Rspamd.
+        /// </summary>
+        public int RspamdTimeoutSeconds { get; set; } = 15;
+
+        /// <summary>
+        /// When true and a bundled Rspamd runtime is present, smtp4dev starts and stops it automatically.
+        /// </summary>
+        public bool RspamdAutoStart { get; set; } = true;
+
         public long? MaxMessageSize { get; set; }
         
         public bool ValidateBareLineFeed { get; set; } = false;

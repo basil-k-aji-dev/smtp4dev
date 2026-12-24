@@ -34,6 +34,44 @@ namespace Rnwood.Smtp4dev.Tests.CommandLine
         }
 
         [Fact]
+        public void CanParseSpamAssassinOptions()
+        {
+            var commandLineOptions = CommandLineParser.TryParseCommandLine(new[]
+            {
+                "--spamassassinenabled",
+                "--spamassassinhost=spamd.example.com",
+                "--spamassassinport=883",
+                "--spamassassintimeoutseconds=15"
+            }, false);
+            var cmdLineOptions = new CommandLineOptions();
+            new ConfigurationBuilder().AddCommandLineOptions(commandLineOptions).Build().Bind(cmdLineOptions);
+
+            cmdLineOptions.ServerOptions.SpamAssassinEnabled.Should().BeTrue();
+            cmdLineOptions.ServerOptions.SpamAssassinHost.Should().Be("spamd.example.com");
+            cmdLineOptions.ServerOptions.SpamAssassinPort.Should().Be(883);
+            cmdLineOptions.ServerOptions.SpamAssassinTimeoutSeconds.Should().Be(15);
+        }
+
+        [Fact]
+        public void CanParseRspamdOptions()
+        {
+            var commandLineOptions = CommandLineParser.TryParseCommandLine(new[]
+            {
+                "--rspamdenabled",
+                "--rspamdhost=rspamd.example.com",
+                "--rspamdport=11340",
+                "--rspamdtimeoutseconds=20"
+            }, false);
+            var cmdLineOptions = new CommandLineOptions();
+            new ConfigurationBuilder().AddCommandLineOptions(commandLineOptions).Build().Bind(cmdLineOptions);
+
+            cmdLineOptions.ServerOptions.RspamdEnabled.Should().BeTrue();
+            cmdLineOptions.ServerOptions.RspamdHost.Should().Be("rspamd.example.com");
+            cmdLineOptions.ServerOptions.RspamdPort.Should().Be(11340);
+            cmdLineOptions.ServerOptions.RspamdTimeoutSeconds.Should().Be(20);
+        }
+
+        [Fact]
         public void CanParseMultipleUsers()
         {
             var commandLineOptions = CommandLineParser.TryParseCommandLine(new[] { $"--user:u1=p1", "--user:u2=p2" }, false);

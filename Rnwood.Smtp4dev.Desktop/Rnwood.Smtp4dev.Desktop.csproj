@@ -42,6 +42,13 @@
 
 
 
+  <Target Name="CopyBundledRspamdRuntime" AfterTargets="Publish" Condition="'$(RuntimeIdentifier)' != '' And Exists('$(MSBuildProjectDirectory)\..\rspamd-runtime\$(RuntimeIdentifier)')">
+    <ItemGroup>
+      <BundledRspamdFiles Include="$(MSBuildProjectDirectory)\..\rspamd-runtime\$(RuntimeIdentifier)\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(BundledRspamdFiles)" DestinationFiles="@(BundledRspamdFiles->'$(PublishDir)rspamd\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
   <Target Name="CopyMainApp" BeforeTargets="BeforeBuild">
     <Message Importance="high" Text="Publishing Rnwood.Smtp4dev to $(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)\server" />
     <MSBuild Projects="../Rnwood.Smtp4dev/Rnwood.Smtp4dev.csproj" Targets="Publish" Properties="Configuration=$(Configuration);Platform=$(Platform);RuntimeIdentifier=$(RuntimeIdentifier);SelfContained=$(SelfContained);PublishDir=$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)\server"></MSBuild>

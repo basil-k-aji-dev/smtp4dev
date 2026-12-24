@@ -260,6 +260,11 @@ namespace Rnwood.Smtp4dev
             services.AddSingleton<ITaskQueue, TaskQueue>();
             services.AddSingleton<ScriptingHost>();
             services.AddScoped<MimeProcessingService>();
+            services.AddSingleton<SpamAssassinService>();
+            services.AddSingleton<RspamdService>();
+            services.AddSingleton<RspamdProcessManager>();
+            services.AddHostedService(sp => sp.GetRequiredService<RspamdProcessManager>());
+            services.AddSingleton<MessageSpamScorer>();
             services.AddSingleton(Program.ServerLogService);
 
             services.AddSingleton<Func<RelayOptions, SmtpClient>>(relayOptions =>

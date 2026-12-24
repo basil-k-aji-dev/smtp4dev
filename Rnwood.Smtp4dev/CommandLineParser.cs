@@ -79,7 +79,16 @@ namespace Rnwood.Smtp4dev
                 { "exitafter=", "Specifies the number of messages to receive before exiting the application (used with delivertostdout)", data => map.Add(data, x => x.ServerOptions.ExitAfterMessages) },
                 { "oauth2authority=", "OAuth2/XOAUTH2 Identity Provider authority URL for token validation (e.g., https://login.microsoftonline.com/common/v2.0)", data => map.Add(data, x => x.ServerOptions.OAuth2Authority) },
                 { "oauth2audience=", "OAuth2/XOAUTH2 expected audience value for token validation", data => map.Add(data, x => x.ServerOptions.OAuth2Audience) },
-                { "oauth2issuer=", "OAuth2/XOAUTH2 expected issuer value for token validation (optional, defaults to authority's issuer)", data => map.Add(data, x => x.ServerOptions.OAuth2Issuer) }
+                { "oauth2issuer=", "OAuth2/XOAUTH2 expected issuer value for token validation (optional, defaults to authority's issuer)", data => map.Add(data, x => x.ServerOptions.OAuth2Issuer) },
+                { "spamassassinenabled", "Enables SpamAssassin spam scoring via a spamd server", data => map.Add((data != null).ToString(), x => x.ServerOptions.SpamAssassinEnabled) },
+                { "spamassassinhost=", "Host name or IP address of the SpamAssassin spamd server", data => map.Add(data, x => x.ServerOptions.SpamAssassinHost) },
+                { "spamassassinport=", "TCP port of the SpamAssassin spamd server", data => map.Add(data, x => x.ServerOptions.SpamAssassinPort) },
+                { "spamassassintimeoutseconds=", "Timeout in seconds for communicating with spamd", data => map.Add(data, x => x.ServerOptions.SpamAssassinTimeoutSeconds) },
+                { "rspamdenabled", "Enables Rspamd spam scoring via its HTTP API", data => map.Add((data != null).ToString(), x => x.ServerOptions.RspamdEnabled) },
+                { "rspamdhost=", "Host name or IP address of the Rspamd normal worker", data => map.Add(data, x => x.ServerOptions.RspamdHost) },
+                { "rspamdport=", "TCP port of the Rspamd normal worker", data => map.Add(data, x => x.ServerOptions.RspamdPort) },
+                { "rspamdtimeoutseconds=", "Timeout in seconds for communicating with Rspamd", data => map.Add(data, x => x.ServerOptions.RspamdTimeoutSeconds) },
+                { "rspamdautostart", "When true and a bundled Rspamd runtime is present, start/stop it automatically", data => map.Add((data != null).ToString(), x => x.ServerOptions.RspamdAutoStart) }
             };
 
             if (!isDesktopApp)

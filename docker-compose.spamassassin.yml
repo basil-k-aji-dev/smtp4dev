@@ -1,0 +1,26 @@
+version: '3'
+
+# Optional override that starts a SpamAssassin spamd sidecar alongside smtp4dev
+# and enables spam scoring automatically.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.spamassassin.yml up -d
+#
+# Set DNS_CHECKS=1 on the spamassassin service to enable DNS-based rules (slower).
+
+services:
+  smtp4dev:
+    depends_on:
+      - spamassassin
+    environment:
+      - ServerOptions__SpamAssassinEnabled=true
+      - ServerOptions__SpamAssassinHost=spamassassin
+      - ServerOptions__SpamAssassinPort=783
+      - ServerOptions__SpamAssassinTimeoutSeconds=10
+      # New smtp4dev images also bundle a local Rspamd runtime; disable its auto-start so this explicit SpamAssassin sidecar is used.
+      - ServerOptions__RspamdAutoStart=false
+      - ServerOptions__RspamdEnabled=false
+
+  spamassassin:
+    image: axllent/spamassassin:latest
+    restart: unless-stopped

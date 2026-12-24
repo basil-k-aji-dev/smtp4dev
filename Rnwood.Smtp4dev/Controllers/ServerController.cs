@@ -30,7 +30,7 @@ namespace Rnwood.Smtp4dev.Controllers
     public class ServerController : Controller
     {
         public ServerController(ISmtp4devServer server, ImapServer imapServer, Rnwood.Smtp4dev.Server.Pop3.Pop3Server pop3Server, IOptionsMonitor<ServerOptions> serverOptions,
-            IOptionsMonitor<RelayOptions> relayOptions, IOptionsMonitor<DesktopOptions> desktopOptions, MapOptions<CommandLineOptions> commandLineOptions, CommandLineOptions cmdLineOptions, IHostingEnvironmentHelper hostingEnvironmentHelper)
+            IOptionsMonitor<RelayOptions> relayOptions, IOptionsMonitor<DesktopOptions> desktopOptions, MapOptions<CommandLineOptions> commandLineOptions, CommandLineOptions cmdLineOptions, IHostingEnvironmentHelper hostingEnvironmentHelper, RspamdProcessManager rspamdProcessManager = null)
         {
             this.server = server;
             this.imapServer = imapServer;
@@ -41,6 +41,7 @@ namespace Rnwood.Smtp4dev.Controllers
             this.hostingEnvironmentHelper = hostingEnvironmentHelper;
             this.cmdLineOptions = cmdLineOptions;
             this.commandLineOptions = commandLineOptions;
+            this.rspamdProcessManager = rspamdProcessManager;
         }
 
         private readonly ISmtp4devServer server;
@@ -52,6 +53,7 @@ namespace Rnwood.Smtp4dev.Controllers
         private readonly IHostingEnvironmentHelper hostingEnvironmentHelper;
         private readonly CommandLineOptions cmdLineOptions;
         private readonly MapOptions<CommandLineOptions> commandLineOptions;
+        private readonly RspamdProcessManager rspamdProcessManager;
 
         /// <summary>
         /// Gets the current state and settings for the smtp4dev server.
@@ -125,6 +127,15 @@ namespace Rnwood.Smtp4dev.Controllers
                 HtmlValidateConfig = serverOptionsCurrentValue.HtmlValidateConfig != null ? serverOptionsCurrentValue.HtmlValidateConfig : null,
                 DisableHtmlValidation = serverOptionsCurrentValue.DisableHtmlValidation,
                 DisableHtmlCompatibilityCheck = serverOptionsCurrentValue.DisableHtmlCompatibilityCheck,
+                SpamAssassinEnabled = serverOptionsCurrentValue.SpamAssassinEnabled,
+                SpamAssassinHost = serverOptionsCurrentValue.SpamAssassinHost,
+                SpamAssassinPort = serverOptionsCurrentValue.SpamAssassinPort,
+                SpamAssassinTimeoutSeconds = serverOptionsCurrentValue.SpamAssassinTimeoutSeconds,
+                RspamdEnabled = serverOptionsCurrentValue.RspamdEnabled || rspamdProcessManager?.IsRunning == true,
+                RspamdHost = serverOptionsCurrentValue.RspamdHost,
+                RspamdPort = serverOptionsCurrentValue.RspamdPort,
+                RspamdTimeoutSeconds = serverOptionsCurrentValue.RspamdTimeoutSeconds,
+                RspamdAutoStart = serverOptionsCurrentValue.RspamdAutoStart,
                 OAuth2Authority = serverOptionsCurrentValue.OAuth2Authority,
                 OAuth2Audience = serverOptionsCurrentValue.OAuth2Audience,
                 OAuth2Issuer = serverOptionsCurrentValue.OAuth2Issuer
@@ -308,6 +319,15 @@ namespace Rnwood.Smtp4dev.Controllers
             newSettings.HtmlValidateConfig = serverUpdate.HtmlValidateConfig != defaultSettingsFile.ServerOptions.HtmlValidateConfig ?  serverUpdate.HtmlValidateConfig : null;
             newSettings.DisableHtmlValidation = serverUpdate.DisableHtmlValidation != defaultSettingsFile.ServerOptions.DisableHtmlValidation ? serverUpdate.DisableHtmlValidation : null;
             newSettings.DisableHtmlCompatibilityCheck = serverUpdate.DisableHtmlCompatibilityCheck != defaultSettingsFile.ServerOptions.DisableHtmlCompatibilityCheck ? serverUpdate.DisableHtmlCompatibilityCheck : null;
+            newSettings.SpamAssassinEnabled = serverUpdate.SpamAssassinEnabled != defaultSettingsFile.ServerOptions.SpamAssassinEnabled ? serverUpdate.SpamAssassinEnabled : null;
+            newSettings.SpamAssassinHost = serverUpdate.SpamAssassinHost != defaultSettingsFile.ServerOptions.SpamAssassinHost ? serverUpdate.SpamAssassinHost : null;
+            newSettings.SpamAssassinPort = serverUpdate.SpamAssassinPort != defaultSettingsFile.ServerOptions.SpamAssassinPort ? serverUpdate.SpamAssassinPort : null;
+            newSettings.SpamAssassinTimeoutSeconds = serverUpdate.SpamAssassinTimeoutSeconds != defaultSettingsFile.ServerOptions.SpamAssassinTimeoutSeconds ? serverUpdate.SpamAssassinTimeoutSeconds : null;
+            newSettings.RspamdEnabled = serverUpdate.RspamdEnabled != defaultSettingsFile.ServerOptions.RspamdEnabled ? serverUpdate.RspamdEnabled : null;
+            newSettings.RspamdHost = serverUpdate.RspamdHost != defaultSettingsFile.ServerOptions.RspamdHost ? serverUpdate.RspamdHost : null;
+            newSettings.RspamdPort = serverUpdate.RspamdPort != defaultSettingsFile.ServerOptions.RspamdPort ? serverUpdate.RspamdPort : null;
+            newSettings.RspamdTimeoutSeconds = serverUpdate.RspamdTimeoutSeconds != defaultSettingsFile.ServerOptions.RspamdTimeoutSeconds ? serverUpdate.RspamdTimeoutSeconds : null;
+            newSettings.RspamdAutoStart = serverUpdate.RspamdAutoStart != defaultSettingsFile.ServerOptions.RspamdAutoStart ? serverUpdate.RspamdAutoStart : null;
             newSettings.OAuth2Authority = serverUpdate.OAuth2Authority != defaultSettingsFile.ServerOptions.OAuth2Authority ? serverUpdate.OAuth2Authority : null;
             newSettings.OAuth2Audience = serverUpdate.OAuth2Audience != defaultSettingsFile.ServerOptions.OAuth2Audience ? serverUpdate.OAuth2Audience : null;
             newSettings.OAuth2Issuer = serverUpdate.OAuth2Issuer != defaultSettingsFile.ServerOptions.OAuth2Issuer ? serverUpdate.OAuth2Issuer : null;

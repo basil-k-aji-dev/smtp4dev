@@ -6,6 +6,15 @@ export default class Server {
     bindAddress: any;
     disableHtmlValidation: any;
     disableHtmlCompatibilityCheck: any;
+    spamAssassinEnabled: boolean;
+    spamAssassinHost: string;
+    spamAssassinPort: number;
+    spamAssassinTimeoutSeconds: number;
+    rspamdEnabled: boolean;
+    rspamdHost: string;
+    rspamdPort: number;
+    rspamdTimeoutSeconds: number;
+    rspamdAutoStart: boolean;
     port: any;
     relayAutomaticRelayExpression: any;
     desktopMinimiseToTrayIcon: any;

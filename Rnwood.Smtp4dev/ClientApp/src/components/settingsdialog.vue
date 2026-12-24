@@ -82,6 +82,64 @@
 
                             <el-switch v-model="server.disableHtmlCompatibilityCheck" :disabled="server.lockedSettings.disableHtmlCompatibilityCheck" />
                         </el-form-item>
+
+                        <el-form-item label="Enable SpamAssassin spam scoring" prop="server.spamAssassinEnabled">
+                            <el-icon v-if="server.lockedSettings.spamAssassinEnabled" :title="`Locked: ${server.lockedSettings.spamAssassinEnabled}`"><Lock /></el-icon>
+
+                            <el-switch v-model="server.spamAssassinEnabled" :disabled="server.lockedSettings.spamAssassinEnabled" />
+                        </el-form-item>
+
+                        <template v-if="server.spamAssassinEnabled">
+                            <el-form-item label="SpamAssassin host" prop="server.spamAssassinHost">
+                                <el-input v-model="server.spamAssassinHost" :disabled="server.lockedSettings.spamAssassinHost" placeholder="localhost">
+                                    <template #prefix>
+                                        <el-icon v-if="server.lockedSettings.spamAssassinHost" :title="`Locked: ${server.lockedSettings.spamAssassinHost}`"><Lock /></el-icon>
+                                    </template>
+                                </el-input>
+                            </el-form-item>
+
+                            <el-form-item label="SpamAssassin port" prop="server.spamAssassinPort">
+                                <el-input-number :min="1" :max="65535" controls-position="right" v-model="server.spamAssassinPort" :disabled="server.lockedSettings.spamAssassinPort" />
+                                <el-icon v-if="server.lockedSettings.spamAssassinPort" :title="`Locked: ${server.lockedSettings.spamAssassinPort}`"><Lock /></el-icon>
+                            </el-form-item>
+
+                            <el-form-item label="SpamAssassin timeout (seconds)" prop="server.spamAssassinTimeoutSeconds">
+                                <el-input-number :min="1" :max="120" controls-position="right" v-model="server.spamAssassinTimeoutSeconds" :disabled="server.lockedSettings.spamAssassinTimeoutSeconds" />
+                                <el-icon v-if="server.lockedSettings.spamAssassinTimeoutSeconds" :title="`Locked: ${server.lockedSettings.spamAssassinTimeoutSeconds}`"><Lock /></el-icon>
+                            </el-form-item>
+                        </template>
+
+                        <el-form-item label="Enable Rspamd spam scoring (overrides SpamAssassin)" prop="server.rspamdEnabled">
+                            <el-icon v-if="server.lockedSettings.rspamdEnabled" :title="`Locked: ${server.lockedSettings.rspamdEnabled}`"><Lock /></el-icon>
+
+                            <el-switch v-model="server.rspamdEnabled" :disabled="server.lockedSettings.rspamdEnabled" />
+                        </el-form-item>
+
+                        <template v-if="server.rspamdEnabled">
+                            <el-form-item label="Rspamd host" prop="server.rspamdHost">
+                                <el-input v-model="server.rspamdHost" :disabled="server.lockedSettings.rspamdHost" placeholder="127.0.0.1">
+                                    <template #prefix>
+                                        <el-icon v-if="server.lockedSettings.rspamdHost" :title="`Locked: ${server.lockedSettings.rspamdHost}`"><Lock /></el-icon>
+                                    </template>
+                                </el-input>
+                            </el-form-item>
+
+                            <el-form-item label="Rspamd port" prop="server.rspamdPort">
+                                <el-input-number :min="1" :max="65535" controls-position="right" v-model="server.rspamdPort" :disabled="server.lockedSettings.rspamdPort" />
+                                <el-icon v-if="server.lockedSettings.rspamdPort" :title="`Locked: ${server.lockedSettings.rspamdPort}`"><Lock /></el-icon>
+                            </el-form-item>
+
+                            <el-form-item label="Rspamd timeout (seconds)" prop="server.rspamdTimeoutSeconds">
+                                <el-input-number :min="1" :max="120" controls-position="right" v-model="server.rspamdTimeoutSeconds" :disabled="server.lockedSettings.rspamdTimeoutSeconds" />
+                                <el-icon v-if="server.lockedSettings.rspamdTimeoutSeconds" :title="`Locked: ${server.lockedSettings.rspamdTimeoutSeconds}`"><Lock /></el-icon>
+                            </el-form-item>
+                        </template>
+
+                        <el-form-item label="Auto-start bundled Rspamd runtime" prop="server.rspamdAutoStart">
+                            <el-icon v-if="server.lockedSettings.rspamdAutoStart" :title="`Locked: ${server.lockedSettings.rspamdAutoStart}`"><Lock /></el-icon>
+
+                            <el-switch v-model="server.rspamdAutoStart" :disabled="server.lockedSettings.rspamdAutoStart" />
+                        </el-form-item>
                     </el-tab-pane>
                     <el-tab-pane label="User Settings" v-if="clientSettings">
                         <el-form-item label="Page size">
